@@ -18,7 +18,7 @@ FROM docker.io/hexpm/elixir:1.20.1-erlang-28.5-debian-trixie-20260610-slim@sha25
 
 # install build dependencies
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends build-essential git \
+  && apt-get install -y --no-install-recommends build-essential git curl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
 # prepare build dir
@@ -56,6 +56,11 @@ COPY --from=test /tmp/flagd-ui-tests-passed /tmp/flagd-ui-tests-passed
 # install mix dependencies
 COPY ./src/flagd-ui/mix.exs ./src/flagd-ui/mix.lock ./
 RUN mix deps.get --only $MIX_ENV
+
+# Copy Heroicons into the location expected by Tailwind
+RUN mkdir -p assets/vendor \
+  && cp -r deps/heroicons/optimized assets/vendor/heroicons
+
 RUN mkdir config
 
 # copy compile-time config files before we compile dependencies
@@ -71,6 +76,15 @@ COPY ./src/flagd-ui/priv priv
 COPY ./src/flagd-ui/lib lib
 
 COPY ./src/flagd-ui/assets assets
+
+# Prepare Tailwind vendor plugins
+RUN mkdir -p assets/vendor \
+  && cp -r deps/heroicons/optimized assets/vendor/heroicons \
+  && curl -fsSL https://github.com/saadeghi/daisyui/releases/latest/download/daisyui.js \
+     -o assets/vendor/daisyui.js \
+  && curl -fsSL https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.js \
+     -o assets/vendor/daisyui-theme.js
+
 
 # compile assets
 RUN mix assets.deploy
