@@ -89,6 +89,13 @@ RUN mkdir -p assets/vendor \
 # compile assets
 RUN mix assets.deploy
 
+RUN echo "=== Heroicons vendor directory ===" \
+  && ls -la assets/vendor \
+  && echo "=== Heroicons contents ===" \
+  && find assets/vendor/heroicons -maxdepth 3 -type f | head -30 \
+  && echo "=== Original dependency contents ===" \
+  && find deps/heroicons -maxdepth 3 -type f | head -30
+
 # Compile the release
 RUN mix compile
 
