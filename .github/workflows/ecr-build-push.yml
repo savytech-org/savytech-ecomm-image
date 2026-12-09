@@ -43,7 +43,6 @@ jobs:
       OPENTELEMETRY_CPP_VERSION: ""
       OPAMP_GO_REF: ""
     steps:
-      -    steps:
       - uses: actions/checkout@v7
 
       - name: Show OIDC claims (temporary debug)
