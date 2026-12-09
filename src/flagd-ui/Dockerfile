@@ -85,16 +85,17 @@ RUN mkdir -p assets/vendor \
   && curl -fsSL https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.js \
      -o assets/vendor/daisyui-theme.js
 
-
-# compile assets
-RUN mix assets.deploy
-
 RUN echo "=== Heroicons vendor directory ===" \
   && ls -la assets/vendor \
   && echo "=== Heroicons contents ===" \
   && find assets/vendor/heroicons -maxdepth 3 -type f | head -30 \
   && echo "=== Original dependency contents ===" \
   && find deps/heroicons -maxdepth 3 -type f | head -30
+
+RUN mix assets.deploy
+
+# compile assets
+RUN mix assets.deploy
 
 # Compile the release
 RUN mix compile
