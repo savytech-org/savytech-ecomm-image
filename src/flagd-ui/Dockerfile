@@ -57,10 +57,6 @@ COPY --from=test /tmp/flagd-ui-tests-passed /tmp/flagd-ui-tests-passed
 COPY ./src/flagd-ui/mix.exs ./src/flagd-ui/mix.lock ./
 RUN mix deps.get --only $MIX_ENV
 
-# Copy Heroicons into the location expected by Tailwind
-RUN mkdir -p assets/vendor \
-  && cp -r deps/heroicons/optimized assets/vendor/heroicons
-
 RUN mkdir config
 
 # copy compile-time config files before we compile dependencies
@@ -79,22 +75,12 @@ COPY ./src/flagd-ui/assets assets
 
 # Prepare Tailwind vendor plugins
 RUN mkdir -p assets/vendor \
-  && cp -r deps/heroicons/optimized assets/vendor/heroicons \
   && curl -fsSL https://github.com/saadeghi/daisyui/releases/latest/download/daisyui.js \
      -o assets/vendor/daisyui.js \
   && curl -fsSL https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.js \
      -o assets/vendor/daisyui-theme.js
 
-RUN echo "=== Heroicons vendor directory ===" \
-  && ls -la assets/vendor \
-  && echo "=== Heroicons contents ===" \
-  && find assets/vendor/heroicons -maxdepth 3 -type f | head -30 \
-  && echo "=== Original dependency contents ===" \
-  && find deps/heroicons -maxdepth 3 -type f | head -30
-
-RUN mix assets.deploy
-
-# compile assets
+# Compile assets
 RUN mix assets.deploy
 
 # Compile the release
