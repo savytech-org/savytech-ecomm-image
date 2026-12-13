@@ -15,6 +15,7 @@ RUN npm ci
 
 COPY ./src/frontend/components/ components/
 COPY ./src/frontend/gateways/ gateways/
+COPY ./src/frontend/data/ data/
 COPY ./src/frontend/pages/ pages/
 COPY ./src/frontend/protos/ protos/
 COPY ./src/frontend/providers/ providers/
