@@ -12,7 +12,7 @@ const NotFoundPage: NextPage = () => {
   return (
     <>
       <Head>
-        <title>DigitalWitch - Page Not Found</title>
+        <title>Astronomy Shop | Page Not Found</title>
       </Head>
       <S.Container>
         <S.Code>404</S.Code>

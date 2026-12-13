@@ -1,117 +1,217 @@
-# Astronomy Shop: E-commerce Microservices on AWS EKS
+# Astronomy Shop – E-commerce Microservices on AWS EKS
 
-An online telescope shop made of **24 microservices** in 10+ languages. This
-repo holds the **application code**. Every push builds Docker images, pushes
-them to **Amazon ECR**, and updates the **[k8s-file](https://github.com/digitalwitchdemo/k8s-file)**
-repo, which **Argo CD** deploys to the EKS cluster automatically.
+## Project Overview
 
-```
- you push code ──► GitHub Actions ──► Amazon ECR ──► k8s-file repo ──► Argo CD ──► EKS
- (this repo)       builds 24 images   stores images   new image tag    syncs        running shop
-```
+Astronomy Shop is a cloud-native e-commerce application built around microservices. It provides an online shopping experience for astronomy products, including telescopes, binoculars and accessories.
 
-## 1. What's in this repo
+This repository contains the application source code, Dockerfiles and GitHub Actions workflows used to build and publish container images to Amazon Elastic Container Registry (ECR).
 
-| Path | What it is |
+The wider project uses three repositories:
+
+| Repository | Purpose |
 |---|---|
-| `src/<service>/` | One folder per microservice, each with its own `Dockerfile` |
-| `src/shared/` | Code shared by the AI services (`agent`, `mcp`) |
-| `src/flagd/` | Default feature flags (copied into the `flagd-ui` image) |
-| `src/react-native-app/` | Mobile app (Android/iOS), **not** a container |
-| `pb/demo.proto` | gRPC API definitions shared by the services |
-| `telemetry-schema/` | Telemetry definitions used by `telemetry-docs` |
-| `.env` | Version pins used during the image builds |
-| `.github/workflows/ecr-build-push.yml` | The CI pipeline |
+| `savytech-ecomm-infra` | AWS infrastructure provisioned with Terraform |
+| `savytech-ecomm-image` | Application source code and container image build pipeline |
+| `savytech-app-ecomm` | Kubernetes manifests and GitOps deployment configuration |
 
-## 2. The services
+The deployment architecture uses AWS EKS, Amazon ECR, Terraform, GitHub Actions and Argo CD.
+
+## 1. Repository Structure
+
+| Path | Description |
+|---|---|
+| `src/` | Application source code for the microservices |
+| `src/frontend/` | Next.js frontend application |
+| `src/image-provider/` | Product image provider service and static assets |
+| `src/shared/` | Shared application code |
+| `src/flagd/` | Feature flag configuration |
+| `src/react-native-app/` | Mobile application source code |
+| `pb/demo.proto` | Shared gRPC API definitions |
+| `telemetry-schema/` | Telemetry definitions |
+| `.env` | Version pins used during image builds |
+| `.github/workflows/` | GitHub Actions CI workflows |
+
+## 2. Microservices
+
+The application is based on the OpenTelemetry Astronomy Shop demonstration architecture.
 
 | Group | Services |
 |---|---|
-| Entry | `frontend-proxy` (Envoy), `frontend` (Next.js) |
-| Browsing | `product-catalog`, `recommendation`, `ad`, `image-provider` |
-| Checkout | `checkout`, `cart`, `shipping`, `quote`, `currency`, `payment`, `email` |
-| Orders (Kafka) | `kafka`, `accounting`, `fraud-detection` |
-| AI assistant | `chatbot`, `agent`, `mcp` |
-| Platform | `flagd-ui`, `load-generator`, `opamp-server`, `opensearch`, `telemetry-docs` |
+| Entry | frontend-proxy, frontend |
+| Browsing | product-catalog, recommendation, ad, image-provider |
+| Checkout | checkout, cart, shipping, quote, currency, payment, email |
+| Orders | kafka, accounting, fraud-detection |
+| AI assistant | chatbot, agent, mcp |
+| Platform | flagd-ui, load-generator, opamp-server, opensearch, telemetry-docs |
 
-Databases (PostgreSQL, Valkey) and monitoring (Jaeger, Prometheus, Grafana)
-use public images, so they're only configured in `k8s-file`.
+Supporting databases and observability services are configured separately in the Kubernetes deployment repository.
 
-## 3. How the pipeline works
+## 3. Technology Stack
 
-The workflow runs on every push to `main` that changes `src/`, `pb/` or `.env`.
-
-| Job | What it does |
+| Area | Technologies |
 |---|---|
-| **build-and-push** | Builds all 24 images **in parallel** and pushes each to ECR as `ecomerce/<service>`, tagged with the **run number** (the `#N` shown in Actions, e.g. `8`) and `latest` |
-| **update-k8s-manifests** | Runs only if **all** images built. Writes the new tag into `k8s-file/kustomization.yaml` and pushes it |
+| Cloud platform | Amazon Web Services |
+| Container orchestration | Amazon EKS, Kubernetes |
+| Container registry | Amazon ECR |
+| Infrastructure as Code | Terraform |
+| CI/CD | GitHub Actions |
+| GitOps | Argo CD |
+| Frontend | Next.js, React, TypeScript |
+| Containerization | Docker |
+| Networking | AWS VPC, subnets, load balancing |
+| Storage | Amazon EFS |
+| Monitoring | Prometheus, Grafana, Jaeger |
 
-Argo CD watches `k8s-file` and rolls out the new images within ~3 minutes.
-No manual deploy step.
+## 4. Application Image Build Pipeline
 
-## 4. One-time setup
+The GitHub Actions workflow builds and pushes application images to Amazon ECR.
 
-In this repo: **Settings → Secrets and variables → Actions**
+The general process is:
 
-| Type | Name | Value |
+1. A code change is pushed to the application repository.
+2. GitHub Actions starts the image build workflow.
+3. Docker images are built for the configured services.
+4. Images are pushed to the appropriate Amazon ECR repositories.
+5. The resulting image tags can be referenced by the Kubernetes deployment manifests.
+
+**Important:** The Kubernetes manifest update job is currently disabled in the workflow. Therefore, pushing application code does not automatically update the GitOps repository or trigger an Argo CD deployment.
+
+The image publishing and Kubernetes deployment stages are currently separate.
+
+## 5. AWS Authentication and Configuration
+
+GitHub Actions authenticates with AWS through OpenID Connect (OIDC), avoiding the need to store long-lived AWS access keys.
+
+The GitHub repository uses these configuration values:
+
+| Type | Name | Purpose |
 |---|---|---|
-| Secret | `AWS_ROLE_ARN` | IAM role GitHub assumes through OIDC (needs ECR push + `ecr-public:GetAuthorizationToken`) |
-| Secret | `K8S_REPO_TOKEN` | GitHub fine-grained token, **Contents: Read and write** on `k8s-file` only |
-| Variable | `AWS_REGION` | Region of your ECR and EKS cluster, e.g. `us-west-1` |
+| Secret | `AWS_ROLE_ARN` | ARN of the IAM role assumed by GitHub Actions |
+| Variable | `AWS_REGION` | AWS region containing the ECR repositories |
 
-> The images' region must match the region in `k8s-file/kustomization.yaml`,
-> otherwise pods fail with `ImagePullBackOff`.
+The workflow requires the `id-token: write` permission, and the IAM role must trust the GitHub repository's OIDC identity.
 
-## 5. Make a change and deploy it
+The IAM role must have the required permissions to authenticate with Amazon ECR and push container images.
+
+The AWS region configured in GitHub must match the region where the ECR repositories exist.
+
+## 6. Working With the Repository
+
+Clone the application repository:
 
 ```bash
-# 1. Get the code
-git clone https://github.com/digitalwitchdemo/ecommerce-final-project.git
-cd ecommerce-final-project
+git clone https://github.com/savytech-org/savytech-ecomm-image.git
 
-# 2. Change something, e.g. a page in src/frontend/
-# 3. Commit and push
-git add .
-git commit -m "Change the home page title"
-git push
+cd savytech-ecomm-image
 ```
 
-Then follow it:
-
-| Step | Where to look |
-|---|---|
-| Images building | GitHub → **Actions** → *Build and Push Images to ECR* |
-| Images in ECR | AWS Console → **ECR** → `ecomerce/<service>`; the newest tag = the run number (`#N`) |
-| Tag updated | `k8s-file` repo → new commit **"Deploy images from build #N"** |
-| Deployed | Argo CD UI → app **astronomy-shop** = `Synced` / `Healthy` |
-| Live | https://shop.digitalwitch.online |
-
-**Rebuild without a code change:** Actions → *Build and Push Images to ECR* → **Run workflow**.
-
-## 6. Common build errors
-
-| Error | Cause | Fix |
-|---|---|---|
-| `429 Too Many Requests` | Registry rate limit on base images | Re-run the failed job |
-| `Hash Sum mismatch` (apt) | Ubuntu mirror was syncing | Re-run the failed job |
-| `NU1903 … vulnerability` | A .NET package has a security advisory | Upgrade the package in `src/<service>/Directory.Packages.props` |
-| `update-k8s-manifests` skipped | At least one image failed | Fix that image; the deploy only runs when all 24 succeed |
-| Push to `k8s-file` denied | `K8S_REPO_TOKEN` expired or missing | Create a new token and update the secret |
-
-## 7. Mobile app
-
-`src/react-native-app/` is an Android/iOS app, not deployed to Kubernetes.
-Build the Android `.apk` with Docker:
+Install frontend dependencies:
 
 ```bash
-cd src/react-native-app
-docker build -f android.Dockerfile --platform=linux/amd64 --output=. .
+cd src/frontend
+npm ci
 ```
 
-Install `reactnativeapp.apk` on a phone or emulator. In the app's **Settings**
-tab, set the server to `https://shop.digitalwitch.online`.
+Start the local frontend development server:
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+**Note:** The frontend uses backend microservices for product data, cart operations, currency conversion and other functionality. A complete local experience requires the corresponding backend services to be available.
+
+## 7. Building and Publishing Images
+
+The GitHub Actions workflow is responsible for building and publishing the configured container images.
+
+To publish updated images:
+
+1. Make the required application changes.
+2. Commit and push the changes to the repository.
+3. Open the repository's GitHub Actions tab.
+4. Monitor the image build workflow.
+5. Confirm that the images are successfully published to Amazon ECR.
+
+Repository:
+
+https://github.com/savytech-org/savytech-ecomm-image
+
+## 8. GitOps Deployment
+
+The Kubernetes deployment configuration is maintained separately in:
+
+https://github.com/savytech-org/savytech-app-ecomm
+
+Argo CD is used to monitor the GitOps repository and synchronize the declared Kubernetes resources with the EKS cluster.
+
+The deployment process is:
+
+1. Application images are built and published to ECR.
+2. The corresponding image tags are updated in the Kubernetes manifests.
+3. The changes are committed and pushed to the GitOps repository.
+4. Argo CD synchronizes the updated manifests.
+5. Kubernetes deploys the updated application workloads.
+
+Deployment status can be monitored through Argo CD.
+
+## 9. Infrastructure
+
+The AWS infrastructure is maintained in the separate Terraform repository:
+
+https://github.com/savytech-org/savytech-ecomm-infra
+
+The infrastructure architecture includes:
+
+- AWS VPC and networking.
+- Public and private subnets across multiple Availability Zones.
+- Internet Gateway and NAT Gateway.
+- Amazon EKS cluster and worker nodes.
+- Network Load Balancer.
+- Amazon EFS persistent storage.
+- IAM roles and security groups.
+- Supporting Kubernetes infrastructure components.
+
+Infrastructure provisioning and deployment are managed separately from this application repository.
+
+## 10. Common Build Issues
+
+| Issue | Possible cause | Troubleshooting |
+|---|---|---|
+| Docker build failure | Application dependency or Dockerfile issue | Inspect the failing GitHub Actions build step |
+| ECR authentication failure | Incorrect IAM role or missing permissions | Verify OIDC trust configuration and ECR permissions |
+| Image push denied | Missing ECR authorization | Check the IAM role permissions and repository policies |
+| ImagePullBackOff | Incorrect image name, tag or registry region | Verify the image reference and ECR availability |
+| Pod not starting | Application configuration or resource issue | Inspect pod events and container logs |
+| Argo CD OutOfSync | GitOps manifests differ from cluster resources | Review the application status and synchronize when appropriate |
+
+## 11. Mobile Application
+
+The repository also contains the React Native mobile application under:
+
+```text
+src/react-native-app/
+```
+
+It is maintained separately from the Kubernetes web application deployment.
+
+## 12. Project Status
+
+The project is being developed and documented in stages.
+
+The application source code, frontend redesign, container image pipeline, AWS infrastructure and GitOps deployment configuration are maintained as separate but connected components.
+
+The complete deployment requires the AWS infrastructure to be provisioned, application images to be published, and Kubernetes manifests to reference the correct image tags.
 
 ## License
 
-Based on the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo),
-licensed under the Apache License 2.0 (see [LICENSE](LICENSE)).
+This project is based on the OpenTelemetry Demo:
+
+https://github.com/open-telemetry/opentelemetry-demo
+
+Licensed under the Apache License 2.0. See the `LICENSE` file for details.

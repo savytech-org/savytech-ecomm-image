@@ -1,19 +1,21 @@
-// Copyright The OpenTelemetry Authors
-// SPDX-License-Identifier: Apache-2.0
 
 import Link from 'next/link';
-import Button from '../Button';
 import * as S from '../../styles/Cart.styled';
 
 const EmptyCart = () => {
   return (
     <S.EmptyCartContainer>
       <S.Title>Your shopping cart is empty!</S.Title>
-      <S.Subtitle>Items you add to your shopping cart will appear here.</S.Subtitle>
+      <S.Subtitle>
+        Looks like you haven't added anything to your cart yet.
+        Explore our collection and find something you'll love.
+      </S.Subtitle>
 
       <S.ButtonContainer>
         <Link href="/">
-          <Button type="submit">Continue Shopping</Button>
+          <S.EmptyCartButton type="button">
+            Explore Our Collection
+          </S.EmptyCartButton>
         </Link>
       </S.ButtonContainer>
     </S.EmptyCartContainer>
@@ -21,3 +23,4 @@ const EmptyCart = () => {
 };
 
 export default EmptyCart;
+

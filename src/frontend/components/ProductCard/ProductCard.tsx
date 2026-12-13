@@ -1,3 +1,4 @@
+
 // Copyright The OpenTelemetry Authors
 // SPDX-License-Identifier: Apache-2.0
 
@@ -37,19 +38,24 @@ const ProductCard = ({
       setImageSrc('');
       return;
     }
+
     const controller = new AbortController();
     let objectUrl: string | null = null;
     let cancelled = false;
+
     const headers = new Headers();
     headers.append('x-envoy-fault-delay-request', imageSlowLoad.toString());
     headers.append('Cache-Control', 'no-cache');
+
     const requestInit = {
       method: 'GET',
-      headers: headers,
+      headers,
       signal: controller.signal,
     };
+
     const imageUrl = '/images/products/' + picture;
     const requestInfo = new Request(imageUrl, requestInit);
+
     getImageWithHeaders(requestInfo)
       .then(blob => {
         if (cancelled) return;
@@ -61,6 +67,7 @@ const ProductCard = ({
           setImageSrc('');
         }
       });
+
     return () => {
       cancelled = true;
       controller.abort();
@@ -72,12 +79,18 @@ const ProductCard = ({
     <S.Link href={`/product/${id}`}>
       <S.ProductCard data-cy={CypressFields.ProductCard}>
         <S.Image $src={imageSrc} />
+
         <div>
           <S.ProductName>{name}</S.ProductName>
+
           <S.ProductPrice>
             <ProductPrice price={priceUsd} />
           </S.ProductPrice>
         </div>
+
+        <S.ViewProduct>
+          View Product <span aria-hidden="true">→</span>
+        </S.ViewProduct>
       </S.ProductCard>
     </S.Link>
   );

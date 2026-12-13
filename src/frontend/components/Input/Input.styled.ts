@@ -1,45 +1,61 @@
-// Copyright The OpenTelemetry Authors
-// SPDX-License-Identifier: Apache-2.0
 
 import styled from 'styled-components';
 
 export const Input = styled.input`
-  width: -webkit-fill-available;
-  border: none;
-  padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 15px;
   outline: none;
+  font-weight: 500;
+  font-size: 15px;
+  color: #0b1f3a;
+  border-radius: 8px;
+  background: #f7f9fc;
+  border: 1px solid #dce3ec;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
-  font-weight: ${({ theme }) => theme.fonts.regular};
-  font-size: ${({ theme }) => theme.sizes.dMedium};
+  &:focus {
+    border-color: #d6a84f;
+    box-shadow: 0 0 0 3px rgba(214, 168, 79, 0.12);
+    background: #ffffff;
+  }
 
-  border-radius: 10px;
-  background: #f9f9f9;
-  border: 1px solid #cacaca;
+  &::placeholder {
+    color: #94a3b8;
+  }
 `;
 
 export const InputLabel = styled.p`
-  font-size: ${({ theme }) => theme.sizes.dMedium};
-  font-weight: ${({ theme }) => theme.fonts.semiBold};
-  margin: 0;
-  margin-bottom: 15px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #172b45;
+  margin: 0 0 9px;
 `;
 
 export const Select = styled.select`
   width: 100%;
-  border: none;
+  box-sizing: border-box;
+  padding: 14px 15px;
+  font-weight: 500;
+  font-size: 15px;
+  color: #0b1f3a;
+  border-radius: 8px;
+  background: #f7f9fc;
+  border: 1px solid #dce3ec;
+  outline: none;
+  cursor: pointer;
 
-  padding: 16px;
-  font-weight: ${({ theme }) => theme.fonts.regular};
-  font-size: ${({ theme }) => theme.sizes.dMedium};
-
-  border-radius: 10px;
-  background: #f9f9f9;
-  border: 1px solid #cacaca;
+  &:focus {
+    border-color: #d6a84f;
+    box-shadow: 0 0 0 3px rgba(214, 168, 79, 0.12);
+    background: #ffffff;
+  }
 `;
 
 export const InputRow = styled.div`
   position: relative;
-  margin-bottom: 24px;
+  width: 100%;
+  margin-bottom: 18px;
 `;
 
 export const Arrow = styled.img.attrs({
@@ -51,4 +67,6 @@ export const Arrow = styled.img.attrs({
   width: 10px;
   height: 5px;
   top: 64px;
+  pointer-events: none;
 `;
+

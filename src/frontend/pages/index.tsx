@@ -11,6 +11,8 @@ import ApiGateway from '../gateways/Api.gateway';
 import Banner from '../components/Banner';
 import { CypressFields } from '../utils/enums/CypressFields';
 import { useCurrency } from '../providers/Currency.provider';
+import previewProducts from '../data/previewProducts';
+
 
 const Home: NextPage = () => {
   const { selectedCurrency } = useCurrency();
@@ -19,11 +21,20 @@ const Home: NextPage = () => {
     queryFn: () => ApiGateway.listProducts(selectedCurrency),
   });
 
+ const displayedProducts =
+    process.env.NODE_ENV === 'development'
+      ? previewProducts
+      : productList;  
+
   return (
     <Layout>
       <Head>
-        <title>DigitalWitch - Home</title>
-      </Head>
+  <title>Astronomy Shop | Explore the Universe</title>
+  <meta
+    name="description"
+    content="Discover telescopes, binoculars and astronomy equipment at Astronomy Shop."
+  />
+</Head>
       <S.Home data-cy={CypressFields.HomePage}>
         <Banner />
         <S.Container>
@@ -31,9 +42,13 @@ const Home: NextPage = () => {
             <S.Content>
               <S.HotProducts>
                 <S.HotProductsTitle data-cy={CypressFields.HotProducts} id="hot-products">
-                  Hot Products
-                </S.HotProductsTitle>
-                <ProductList productList={productList} />
+  Explore Our Collection
+</S.HotProductsTitle>
+
+<p>
+  Discover quality equipment for your next journey through the universe.
+</p>
+                <ProductList productList={displayedProducts} />
               </S.HotProducts>
             </S.Content>
           </S.Row>

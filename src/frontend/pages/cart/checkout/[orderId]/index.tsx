@@ -45,7 +45,7 @@ const Checkout: NextPage = () => {
       contextKeys={[...new Set(items.flatMap(({ item }) => item.product.categories))]}
     >
       <Head>
-        <title>DigitalWitch - Checkout</title>
+        <title>Astronomy Shop | Order Confirmation</title>
       </Head>
       <Layout>
         <S.Checkout>

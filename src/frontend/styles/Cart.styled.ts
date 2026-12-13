@@ -1,33 +1,47 @@
-// Copyright The OpenTelemetry Authors
-// SPDX-License-Identifier: Apache-2.0
 
 import styled from 'styled-components';
 import Button from '../components/Button';
 
 export const Cart = styled.div`
-  margin: 24px;
+  min-height: 60vh;
+  margin: 35px 18px 70px;
 
   ${({ theme }) => theme.breakpoints.desktop} {
-    margin: 100px;
+    max-width: 1250px;
+    margin: 65px auto 90px;
+    padding: 0 30px;
   }
 `;
 
 export const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 35px;
+
+  ${({ theme }) => theme.breakpoints.desktop} {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.8fr);
+    gap: 45px;
+    align-items: start;
+  }
 `;
 
 export const CarTitle = styled.h1`
   margin: 0;
+  color: #0b1f3a;
+  font-size: 27px;
+  font-weight: 800;
+
+  ${({ theme }) => theme.breakpoints.desktop} {
+    font-size: 36px;
+  }
 `;
 
 export const Header = styled.div`
-  margin-bottom: 50px;
+  margin-bottom: 28px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  align-items: start;
+  gap: 12px;
+  align-items: flex-start;
 
   ${({ theme }) => theme.breakpoints.desktop} {
     flex-direction: row;
@@ -37,23 +51,27 @@ export const Header = styled.div`
 `;
 
 export const Title = styled.h1`
-  text-align: center;
   margin: 0;
-  font-size: ${({ theme }) => theme.sizes.mLarge};
+  color: #0b1f3a;
+  font-size: 25px;
+  font-weight: 800;
+  text-align: center;
 
   ${({ theme }) => theme.breakpoints.desktop} {
-    font-size: ${({ theme }) => theme.sizes.dLarge};
+    font-size: 34px;
   }
 `;
 
 export const Subtitle = styled.h3`
-  text-align: center;
   margin: 0;
-  font-size: ${({ theme }) => theme.sizes.mMedium};
-  color: ${({ theme }) => theme.colors.textLightGray};
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: center;
+  line-height: 1.7;
 
   ${({ theme }) => theme.breakpoints.desktop} {
-    font-size: ${({ theme }) => theme.sizes.dMedium};
+    font-size: 17px;
   }
 `;
 
@@ -61,29 +79,35 @@ export const ButtonContainer = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
 `;
 
 export const EmptyCartContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
   align-items: center;
   justify-content: center;
-  margin-bottom: 120px;
-  margin-top: 24px;
-
-  ${({ theme }) => theme.breakpoints.desktop} {
-    display: grid;
-    grid-template-columns: auto;
-  }
+  min-height: 420px;
+  margin: 25px 0 70px;
+  padding: 35px 20px;
+  background: #ffffff;
+  border: 1px solid #e4eaf1;
+  border-radius: 18px;
+  text-align: center;
 `;
 
 export const EmptyCartButton = styled(Button)`
-  font-weight: ${({ theme }) => theme.fonts.regular};
-  color: ${({ theme }) => theme.colors.otelRed};
-  padding: 0;
+  padding: 10px 18px;
+  border: 1px solid #d6a84f;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0b1f3a;
+  font-weight: 700;
+  cursor: pointer;
 
-  ${({ theme }) => theme.breakpoints.desktop} {
-    width: inherit;
+  &:hover {
+    background: #0b1f3a;
+    color: #ffffff;
   }
 `;

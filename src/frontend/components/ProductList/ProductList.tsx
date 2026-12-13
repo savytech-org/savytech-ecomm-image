@@ -1,6 +1,7 @@
-// Copyright The OpenTelemetry Authors
-// SPDX-License-Identifier: Apache-2.0
 
+'use client';
+
+import { useState } from 'react';
 import { CypressFields } from '../../utils/enums/CypressFields';
 import { Product } from '../../protos/demo';
 import ProductCard from '../ProductCard';
@@ -10,13 +11,52 @@ interface IProps {
   productList: Product[];
 }
 
+const filters = [
+  { label: 'All Products', value: 'all' },
+  { label: 'Telescopes', value: 'telescopes' },
+  { label: 'Binoculars', value: 'binoculars' },
+  { label: 'Accessories', value: 'accessories' },
+  { label: 'Books', value: 'books' },
+];
+
 const ProductList = ({ productList }: IProps) => {
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  const filteredProducts =
+    activeCategory === 'all'
+      ? productList
+      : productList.filter(product =>
+          product.categories?.some(
+            category => category.toLowerCase() === activeCategory
+          )
+        );
+
   return (
-    <S.ProductList data-cy={CypressFields.ProductList}>
-      {productList.map(product => (
-        <ProductCard key={product.id} product={product} />
-      ))}
-    </S.ProductList>
+    <>
+      <S.FilterBar aria-label="Filter products by category">
+        {filters.map(filter => (
+          <S.FilterButton
+            key={filter.value}
+            type="button"
+            $active={activeCategory === filter.value}
+            aria-pressed={activeCategory === filter.value}
+            onClick={() => setActiveCategory(filter.value)}
+          >
+            {filter.label}
+          </S.FilterButton>
+        ))}
+      </S.FilterBar>
+
+      <S.ProductList data-cy={CypressFields.ProductList}>
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))
+        ) : (
+          <p>No products found in this category.</p>
+        )}
+      </S.ProductList>
+    </>
   );
 };
 

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "NODE_OPTIONS='--require ./utils/telemetry/Instrumentation.js' next dev",
+    "dev": "cross-env NODE_OPTIONS=--require=./utils/telemetry/Instrumentation.js next dev",
     "build": "next build",
     "start": "node --require ./Instrumentation.js server.js",
     "lint": "next lint",
@@ -59,6 +59,7 @@
     "@types/styled-components": "5.1.36",
     "@typescript-eslint/eslint-plugin": "8.69.0",
     "@typescript-eslint/parser": "8.69.0",
+    "cross-env": "^10.1.0",
     "cypress": "16.0.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.3.4",

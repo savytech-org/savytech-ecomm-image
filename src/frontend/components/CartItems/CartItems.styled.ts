@@ -1,20 +1,31 @@
-// Copyright The OpenTelemetry Authors
-// SPDX-License-Identifier: Apache-2.0
 
 import styled from 'styled-components';
 
 export const CartItems = styled.section`
   display: flex;
   flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e4eaf1;
+  border-radius: 14px;
 `;
 
 export const CardItemsHeader = styled.div`
   display: grid;
-  grid-template-columns: 150px 100px auto auto;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 75px 85px 85px;
+  gap: 10px;
+  padding: 17px 12px;
+  background: #0b1f3a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
 
   ${({ theme }) => theme.breakpoints.desktop} {
-    grid-template-columns: 1fr 120px 110px 110px;
+    grid-template-columns: minmax(0, 1fr) 100px 110px 110px;
+    gap: 20px;
+    padding: 20px 24px;
+    font-size: 14px;
   }
 
   > label:nth-child(2) {
@@ -27,27 +38,34 @@ export const CardItemsHeader = styled.div`
 `;
 
 export const CartItemImage = styled.img`
-  width: 100%;
-  height: auto;
-  border-radius: 5px;
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #f4f6fa;
   object-fit: contain;
 
   ${({ theme }) => theme.breakpoints.desktop} {
-    width: 120px;
-    height: 120px;
+    width: 100px;
+    height: 100px;
   }
 `;
 
 export const CartItem = styled.div`
   display: grid;
-  grid-template-columns: 150px 100px auto auto;
-  gap: 24px;
-  padding: 24px 0;
+  grid-template-columns: minmax(0, 1fr) 75px 85px 85px;
+  gap: 10px;
+  padding: 18px 12px;
   align-items: center;
-  border-bottom: 1px solid ${({ theme }) => theme.colors.textLightGray};
+  border-bottom: 1px solid #e4eaf1;
+  color: #0b1f3a;
+  font-size: 12px;
 
   ${({ theme }) => theme.breakpoints.desktop} {
-    grid-template-columns: 1fr 120px 110px 110px;
+    grid-template-columns: minmax(0, 1fr) 100px 110px 110px;
+    gap: 20px;
+    padding: 24px;
+    font-size: 14px;
   }
 
   > :nth-child(2) {
@@ -57,25 +75,38 @@ export const CartItem = styled.div`
 
   > :nth-child(n+3) {
     align-items: flex-end;
+    min-width: 0;
+  }
+
+  &:last-child {
+    border-bottom: none;
   }
 `;
 
 export const CartItemDetails = styled.div`
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  min-width: 0;
 `;
 
 export const NameContainer = styled.div`
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-direction: column;
+  gap: 10px;
+  color: #0b1f3a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
   cursor: pointer;
 
+  p {
+    margin: 0;
+  }
+
   ${({ theme }) => theme.breakpoints.desktop} {
-    flex-direction: row;
-    gap: 24px;
+    gap: 18px;
+    font-size: 15px;
   }
 `;
 
@@ -83,15 +114,31 @@ export const PriceContainer = styled.div`
   display: flex;
   width: 100%;
   justify-content: flex-end;
+  text-align: right;
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
 `;
 
 export const DataRow = styled.div`
   display: flex;
   justify-content: flex-end;
-  padding: 24px 0;
-  gap: 24px;
+  align-items: center;
+  padding: 20px 16px;
+  gap: 20px;
+  color: #64748b;
+  font-size: 14px;
+
+  ${({ theme }) => theme.breakpoints.desktop} {
+    padding: 24px;
+  }
 `;
 
 export const TotalText = styled.h3`
   margin: 0;
+  color: #0b1f3a;
+  font-size: 17px;
+  font-weight: 800;
 `;
